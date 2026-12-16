@@ -4,9 +4,9 @@ import os
 
 ENTRY = """1. For a roughly 2.25-litre pot: ladle out 1 litre of broth into a jug; set aside. Do not add water yet.
 2. Stir in 400 g potato cut into 1 cm dice and 300 g chopped carrot or cabbage. Simmer 12 minutes until tender.
-3. Blend one-third of the pot smooth, then stir it back in for body.
+3. Blend one-third of the pot until smooth, then stir it back in for body.
 4. Taste. Add back reserved broth 100 ml at a time only if it now tastes flat.
-5. Finish with 1 tablespoon lemon juice or vinegar and 1 teaspoon sugar; rest 3 minutes.
+5. Finish with 1 tablespoon lemon juice or vinegar plus 1 teaspoon sugar; rest 3 minutes.
 Why it works: unsalted vegetables and blending dilute the salt in every spoonful instead of watering the soup down."""
 
 def main() -> None:
