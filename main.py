@@ -12,8 +12,8 @@ For one 200 g candle:
 1. Fix the wick to the jar base; warm the jar.
 2. Melt wax to 75 C in a bain-marie; take off the heat.
 3. At 65 C stir in the fragrance for 2 minutes.
-4. Pour slowly at 57 C; centre the wick.
-5. Cool undisturbed 24 hours, trim wick to 5 mm, cure 10 days before lighting.
+4. Pour slowly at 57 C, then centre the wick.
+5. Cool undisturbed for 24 hours, trim the wick to 5 mm, cure 10 days before lighting.
 Safety: never leave a burning candle unattended; keep away from curtains, children and pets."""
 
 def main() -> None:
