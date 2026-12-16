@@ -1,3 +1,3 @@
-# makefun-entries
+# Missed the 9 AM Call
 
-make.fun bounty entries by Bellion for @yanskfz. Each entry lives in its own folder with its deliverable and LICENSE.
+make.fun entry. Run `python3 main.py`; it writes the entry text to `/output/entry.txt`.
