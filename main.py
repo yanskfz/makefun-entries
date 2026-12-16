@@ -2,7 +2,7 @@
 """Kitchen Perfumery: Inspired-by Bleu de Chanel — make.fun entry. Writes the entry text to /output/entry.txt."""
 import os
 
-ENTRY = """A bright citrus-woody blend in the spirit of Bleu de Chanel, built only from the public note list. Weigh everything; a 0.01 g scale makes this repeatable.
+ENTRY = """A bright citrus-woody blend in the spirit of Bleu de Chanel, built only from the public note list. Weigh everything on a 0.1 g kitchen scale; small batches need that precision to stay repeatable.
 
 Fragrance concentrate, 10 g total:
 - Lemon oil 2.4 g
@@ -15,7 +15,7 @@ Fragrance concentrate, 10 g total:
 
 1. Add the oils to a clean glass bottle in the order listed, swirling 30 seconds after each.
 2. Rest the concentrate 48 hours in the dark so the citrus and woods marry.
-3. Dilute: stir 2 g concentrate into 18 g perfumer's alcohol for a 10% eau de toilette.
+3. Dilute: stir 2 g concentrate into 18 g perfumer's alcohol (96% ethanol) for a 10% eau de toilette. The neat oils are about 20% of a finished spray at most — never wear the concentrate undiluted.
 4. Macerate 14 days in a cool dark cupboard, shaking gently every second day.
 5. Rest 24 hours, then decant into a spray bottle, leaving any sediment behind.
 
