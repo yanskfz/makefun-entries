@@ -14,10 +14,10 @@ Fragrance concentrate, 10 g total:
 - Incense oil 0.7 g
 
 1. Add the oils to a clean glass bottle in the order listed, swirling 30 seconds after each.
-2. Rest the concentrate 48 hours in the dark so the citrus and woods marry.
+2. Rest the concentrate 48 hours in the dark so the citrus and woods can marry.
 3. Dilute: stir 2 g concentrate into 18 g perfumer's alcohol (96% ethanol) for a 10% eau de toilette. The neat oils are about 20% of a finished spray at most — never wear the concentrate undiluted.
 4. Macerate 14 days in a cool dark cupboard, shaking gently every second day.
-5. Rest 24 hours, then decant into a spray bottle, leaving any sediment behind.
+5. Rest 24 hours, then decant into a spray bottle, leaving sediment behind.
 
 Safety: patch-test one spray on the inner elbow and wait 24 hours before wearing; keep off broken skin and out of sunlight on sprayed skin, as citrus oils can irritate."""
 
