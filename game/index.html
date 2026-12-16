@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lantern Keeper — Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: #171233; color: #f4e9d4;
+         min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 14px 12px 20px;
+         background-image: radial-gradient(ellipse at 50% -10%, #3d346e 0%, #171233 62%); }
+  header { text-align: center; margin-bottom: 8px; }
+  h1 { font-size: 34px; letter-spacing: 1px; color: #ffd97a; text-shadow: 0 2px 14px rgba(255,180,60,.45); }
+  .sub { font-style: italic; color: #cbbfe8; margin-top: 2px; font-size: 15px; }
+  #hud { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 10px 0 12px; }
+  .pill { background: rgba(255,243,196,.1); border: 1.5px solid rgba(255,217,122,.55); border-radius: 999px;
+          padding: 6px 16px; font-size: 16px; min-width: 128px; text-align: center; }
+  .pill b { color: #ffd97a; font-size: 19px; }
+  #remaining b { color: #ff9db4; }
+  #boards { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+  figure { text-align: center; }
+  figcaption { font-size: 15px; letter-spacing: 4px; color: #ffd97a; margin-bottom: 6px; font-weight: bold; }
+  .panel { position: relative; width: min(560px, 94vw); aspect-ratio: 4/3; border: 4px solid #8a6a48;
+           border-radius: 10px; overflow: hidden; box-shadow: 0 14px 34px rgba(0,0,0,.55); cursor: crosshair;
+           background: #2b2a55; }
+  .panel svg { width: 100%; height: 100%; display: block; }
+  .panel.shake { animation: shake .32s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .marker { position: absolute; border: 3.5px solid #ffd23e; border-radius: 50%;
+            box-shadow: 0 0 0 2px rgba(120,60,0,.65), 0 0 16px rgba(255,210,62,.9);
+            transform: translate(-50%,-50%); pointer-events: none; animation: pop .35s; }
+  @keyframes pop { 0% { scale: 1.7; opacity: 0; } 100% { scale: 1; opacity: 1; } }
+  .hintring { position: absolute; border: 3px dashed #7ad9c2; border-radius: 50%;
+              transform: translate(-50%,-50%); pointer-events: none; animation: pulse 0.7s 3; }
+  @keyframes pulse { 50% { scale: 1.25; opacity: .45; } }
+  .miss { position: absolute; color: #ff6b6b; font-size: 26px; font-weight: bold; pointer-events: none;
+          transform: translate(-50%,-50%); text-shadow: 0 1px 4px #000; }
+  #controls { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+  button { font-family: inherit; font-size: 16px; padding: 9px 22px; border-radius: 999px; cursor: pointer;
+           background: #ffd97a; color: #4a2c10; border: none; font-weight: bold;
+           box-shadow: 0 4px 14px rgba(255,180,60,.35); }
+  button:hover { background: #ffe3a0; }
+  button.ghost { background: transparent; color: #ffd97a; border: 1.5px solid rgba(255,217,122,.6); box-shadow: none; }
+  #msg { min-height: 24px; margin-top: 10px; font-style: italic; color: #cbbfe8; font-size: 16px; text-align: center; }
+  #overlay { position: fixed; inset: 0; background: rgba(18,12,44,.78); display: none;
+             align-items: center; justify-content: center; z-index: 5; }
+  #overlay.show { display: flex; }
+  .card { background: #2f2860; border: 2px solid #ffd97a; border-radius: 18px; padding: 34px 44px;
+          text-align: center; max-width: 520px; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+  .card h2 { color: #ffd97a; font-size: 30px; margin-bottom: 10px; }
+  .card p { color: #e8def8; line-height: 1.55; margin-bottom: 16px; font-size: 16px; }
+  .keys { color: #9d8fc9; font-size: 13px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏮 The Lantern Keeper</h1>
+  <div class="sub" id="levelSub">Spot the difference</div>
+</header>
+<div id="hud">
+  <div class="pill" id="levelPill">Level <b>1 / 3</b></div>
+  <div class="pill" id="remaining">Remaining <b>–</b></div>
+  <div class="pill" id="found">Found <b>0</b></div>
+  <div class="pill" id="timer">Time <b>0:00</b></div>
+  <div class="pill" id="score">Score <b>0</b></div>
+  <div class="pill" id="hints">Hints <b>3</b></div>
+</div>
+<div id="boards">
+  <figure><figcaption>ORIGINAL</figcaption><div class="panel" id="panelA"></div></figure>
+  <figure><figcaption>CHANGED</figcaption><div class="panel" id="panelB"></div></figure>
+</div>
+<div id="msg">Click a difference in either picture.</div>
+<div id="controls">
+  <button id="hintBtn">💡 Hint (H)</button>
+  <button id="restartBtn" class="ghost">↺ Restart level (R)</button>
+  <button id="nextBtn" class="ghost">Next level (N) →</button>
+</div>
+<div class="keys">Keyboard: H hint · R restart · N next level · 1–3 jump to level</div>
+
+<div id="overlay"><div class="card">
+  <h2 id="ovTitle"></h2><p id="ovText"></p>
+  <button id="ovBtn"></button>
+</div></div>
+
+<script type="module">
+import { LEVELS, VIEW } from './scenes.js';
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+let levelIdx = Math.min(LEVELS.length - 1, Math.max(0, (parseInt(params.get('level') || '1', 10) || 1) - 1));
+let found = new Set(), hintsLeft = 3, score = 0, seconds = 0, playing = false, timerId = null;
+
+function shapeSVG(s) {
+  const op = s.opacity !== undefined && s.opacity !== 1 ? ` opacity="${s.opacity}"` : '';
+  switch (s.t) {
+    case 'rect': return `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.rx || 0}" fill="${s.fill}"${op}/>`;
+    case 'circle': return `<circle cx="${s.x}" cy="${s.y}" r="${s.r}" fill="${s.fill}"${op}/>`;
+    case 'ellipse': return `<ellipse cx="${s.x}" cy="${s.y}" rx="${s.rx}" ry="${s.ry}" fill="${s.fill}"${op}/>`;
+    case 'poly': return `<polygon points="${s.points.map(p => p.join(',')).join(' ')}" fill="${s.fill}"${op}/>`;
+    case 'line': return `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${s.stroke}" stroke-width="${s.w}" stroke-linecap="round"${op}/>`;
+    case 'text': return `<text x="${s.x}" y="${s.y}" font-size="${s.size}" fill="${s.fill}" text-anchor="${s.anchor || 'middle'}" font-family="Georgia,serif" font-weight="bold" letter-spacing="2">${s.text}</text>`;
+    default: return '';
+  }
+}
+function panelSVG(level, side) {
+  const shapes = [...level.base];
+  for (const d of level.diffs) shapes.push(...(side === 'A' ? d.orig : d.changed));
+  return `<svg viewBox="0 0 ${VIEW.w} ${VIEW.h}" preserveAspectRatio="none" aria-label="${side === 'A' ? 'Original' : 'Changed'} picture">${shapes.map(shapeSVG).join('')}</svg>`;
+}
+function fmt(s) { return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+function hud() {
+  const level = LEVELS[levelIdx];
+  $('levelPill').innerHTML = `Level <b>${levelIdx + 1} / ${LEVELS.length}</b>`;
+  $('remaining').innerHTML = `Remaining <b>${level.diffs.length - found.size}</b>`;
+  $('found').innerHTML = `Found <b>${found.size} / ${level.diffs.length}</b>`;
+  $('timer').innerHTML = `Time <b>${fmt(seconds)}</b>`;
+  $('score').innerHTML = `Score <b>${score}</b>`;
+  $('hints').innerHTML = `Hints <b>${hintsLeft}</b>`;
+}
+function marker(panel, d, cls = 'marker') {
+  const el = document.createElement('div');
+  el.className = cls;
+  const size = (d.r * 2 / VIEW.w) * 100;
+  el.style.width = size + '%'; el.style.aspectRatio = '1';
+  el.style.left = (d.x / VIEW.w) * 100 + '%';
+  el.style.top = (d.y / VIEW.h) * 100 + '%';
+  panel.appendChild(el);
+  return el;
+}
+function startLevel(idx, keepScore = true) {
+  levelIdx = idx;
+  const level = LEVELS[idx];
+  found = new Set(); hintsLeft = 3; seconds = 0; playing = true;
+  if (!keepScore) score = 0;
+  $('levelSub').textContent = `${level.name} — ${level.sub}`;
+  $('panelA').innerHTML = panelSVG(level, 'A');
+  $('panelB').innerHTML = panelSVG(level, 'B');
+  $('overlay').classList.remove('show');
+  $('msg').textContent = `Find all ${level.diffs.length} differences. Click either picture.`;
+  clearInterval(timerId);
+  timerId = setInterval(() => { if (playing) { seconds++; hud(); } }, 1000);
+  hud();
+}
+function levelDone() {
+  playing = false; clearInterval(timerId);
+  const bonus = Math.max(0, 300 - seconds * 2) + hintsLeft * 40;
+  score += bonus; hud();
+  const last = levelIdx === LEVELS.length - 1;
+  $('ovTitle').textContent = last ? '🏮 Every lantern lit!' : `✨ ${LEVELS[levelIdx].name} complete!`;
+  $('ovText').textContent = last
+    ? `You found every difference in all ${LEVELS.length} scenes in ${fmt(seconds)} on the final level. Final score: ${score}. The keeper can rest tonight.`
+    : `All ${LEVELS[levelIdx].diffs.length} differences found in ${fmt(seconds)}. Time bonus +${bonus}. Score: ${score}.`;
+  $('ovBtn').textContent = last ? 'Play again from level 1' : 'Next level →';
+  $('ovBtn').onclick = () => startLevel(last ? 0 : levelIdx + 1, !last);
+  $('overlay').classList.add('show');
+}
+function onClick(panel) {
+  return (ev) => {
+    if (!playing) return;
+    const rect = panel.getBoundingClientRect();
+    const x = (ev.clientX - rect.left) / rect.width * VIEW.w;
+    const y = (ev.clientY - rect.top) / rect.height * VIEW.h;
+    const level = LEVELS[levelIdx];
+    let best = -1, bestDist = Infinity;
+    level.diffs.forEach((d, i) => {
+      if (found.has(i)) return;
+      const dist = Math.hypot(x - d.x, y - d.y);
+      if (dist < bestDist) { bestDist = dist; best = i; }
+    });
+    if (best >= 0 && bestDist <= Math.max(level.diffs[best].r, 26)) {
+      found.add(best);
+      marker($('panelA'), level.diffs[best]);
+      marker($('panelB'), level.diffs[best]);
+      score += 100;
+      $('msg').textContent = `✓ ${level.diffs[best].label}! +100`;
+      hud();
+      if (found.size === level.diffs.length) setTimeout(levelDone, 450);
+    } else {
+      score = Math.max(0, score - 25); seconds += 5;
+      panel.classList.remove('shake'); void panel.offsetWidth; panel.classList.add('shake');
+      const miss = document.createElement('div');
+      miss.className = 'miss'; miss.textContent = '✕';
+      miss.style.left = (x / VIEW.w) * 100 + '%'; miss.style.top = (y / VIEW.h) * 100 + '%';
+      panel.appendChild(miss); setTimeout(() => miss.remove(), 700);
+      $('msg').textContent = '✕ Not there — −25 points, +5 seconds.';
+      hud();
+    }
+  };
+}
+$('panelA').addEventListener('click', onClick($('panelA')));
+$('panelB').addEventListener('click', onClick($('panelB')));
+function hint() {
+  if (!playing || hintsLeft <= 0) { if (hintsLeft <= 0) $('msg').textContent = 'No hints left this level.'; return; }
+  const level = LEVELS[levelIdx];
+  const left = level.diffs.map((d, i) => i).filter(i => !found.has(i));
+  if (!left.length) return;
+  hintsLeft--; score = Math.max(0, score - 30);
+  const d = level.diffs[left[0]];
+  const a = marker($('panelA'), d, 'hintring'), b = marker($('panelB'), d, 'hintring');
+  setTimeout(() => { a.remove(); b.remove(); }, 2200);
+  $('msg').textContent = '💡 Look inside the dashed ring… (−30)';
+  hud();
+}
+$('hintBtn').onclick = hint;
+$('restartBtn').onclick = () => startLevel(levelIdx);
+$('nextBtn').onclick = () => startLevel((levelIdx + 1) % LEVELS.length);
+addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  if (k === 'h') hint();
+  else if (k === 'r') startLevel(levelIdx);
+  else if (k === 'n') startLevel((levelIdx + 1) % LEVELS.length);
+  else if (['1', '2', '3'].includes(k)) startLevel(Math.min(LEVELS.length - 1, +k - 1));
+});
+
+startLevel(levelIdx, false);
+
+// Screenshot staging: ?shot=play pre-finds three differences so the cover
+// shows markers, several still unfound, and the remaining counter.
+if (params.get('shot') === 'play') {
+  const level = LEVELS[levelIdx];
+  [0, 3, 6].forEach(i => {
+    if (i < level.diffs.length) {
+      found.add(i);
+      marker($('panelA'), level.diffs[i]);
+      marker($('panelB'), level.diffs[i]);
+    }
+  });
+  score = found.size * 100; seconds = 47; playing = false; clearInterval(timerId);
+  $('msg').textContent = `✓ ${level.diffs[6]?.label || level.diffs[0].label}! +100`;
+  hud();
+}
+if (params.get('shot') === 'start') {
+  playing = false; clearInterval(timerId);
+  $('ovTitle').textContent = '🏮 The Lantern Keeper';
+  $('ovText').textContent = 'Three painted scenes, two pictures each — but something changed between them. Find every difference before the lanterns burn down. Click either picture; wrong clicks cost points and time.';
+  $('ovBtn').textContent = 'Start level 1';
+  $('ovBtn').onclick = () => startLevel(0, false);
+  $('overlay').classList.add('show');
+}
+</script>
+</body>
+</html>
